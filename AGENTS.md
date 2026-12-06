@@ -1,57 +1,64 @@
-# 项目：DayTiles
+# Project: DayTiles
 
-[简体中文（默认）](AGENTS.md) | [English](AGENTS.en.md)
+## Purpose
+Offline-first Android journal and visual planner.
 
-## 目标
-
-以离线使用为核心的 Android 日记与可视化规划应用。
-
-## 技术栈
-
+## Stack
 - Kotlin
-- Jetpack Compose 与 Material 3
+- Jetpack Compose with Material 3
 - Room / SQLite
-- Coroutines 与 StateFlow
+- Coroutines and StateFlow
 - Gradle Kotlin DSL
 
-## 功能要求
+## Requirements
+- Full-height monthly calendar
+- Native sticker objects attached to dates
+- Dedicated daily journal entries
+- Checkable daily tasks
+- Journal summaries, stickers, and tasks visible in month cells
+- Fully offline operation
+- No ads, subscriptions, or backend
 
-- 充分利用屏幕高度的月历。
-- 与日期关联的原生贴纸对象。
-- 独立的每日日记条目。
-- 可勾选的每日任务。
-- 在月历日期格中展示日记摘要、贴纸和任务。
-- 完全离线运行。
-- 不含广告、订阅或后端服务。
+## Development rules
+- Prefer simple, maintainable architecture.
+- Use one app module initially.
+- Do not replace journal entries with calendar events.
+- Keep journals, tasks, and stickers as separate data models.
+- Preserve existing user data when changing schemas.
+- Never introduce unnecessary external services.
+- Do not modify unrelated files.
 
-## 开发规则
+## Documentation language
 
-- 优先采用简单、易维护的架构。
-- 初期只使用一个应用模块。
-- 不要用日历事件替代日记条目。
-- 日记、贴纸和任务分别使用独立的数据模型。
-- 修改数据库结构时保留已有用户数据。
-- 不要引入不必要的外部服务。
-- 不要修改与任务无关的文件。
+- This `AGENTS.md` is the English-only agent guide. Other default documentation, including the root README and release notes, uses Simplified Chinese.
+- English translations use `.en.md`; Hong Kong and Taiwan Traditional Chinese use `.zh_HK.md`, `.zh_TW.md`, or their regional directories.
+- Maintain all four languages for every published version. GitHub Releases show Simplified Chinese first, with the other languages in expandable sections.
+- Preserve the original version's feature scope, validation results, downloads, and limitations when translating. Keep original license text intact.
 
-## 文档语言
+## Physical device safety and testing
 
-- 所有默认文档使用简体中文，包括根目录 README 和发布说明。
-- 英文文档使用 `.en.md` 后缀；香港、台湾繁体文档使用 `.zh_HK.md`、`.zh_TW.md` 后缀或对应的地区目录。
-- 每个已发布版本均维护简体中文、English、香港繁体和台湾繁体说明。GitHub Release 先展示简体中文正文，其余语言使用可展开的独立章节。
-- 翻译需保留原版本的功能范围、验证结果、下载说明和限制；授权原文保持完整。
+- **Mandatory full backup.** Before any APK install, update, or removal on a physical phone, run `bash scripts/backup-phone-data.sh <serial>`. Verify that each installed DayTiles package has an APK backup and archived app data, including the database and any WAL, sticker files, and preferences present on the device. If a complete backup cannot be verified, stop. An empty database or a successful script exit without an app-data archive is not an exception.
+- **Package isolation.** Keep `applicationIdSuffix = ".debug"` (`com.december172.daytiles.debug`) and `android.injected.androidTest.leaveApksInstalledAfterRun=true`. Agents must never install over, uninstall, clear, or replace the personal `com.december172.daytiles` package or its data on a physical phone. Never use `pm clear` or `adb uninstall` on a physical phone.
+- **No real-phone testing by default.** An install request authorizes checking the install result and package metadata, not launching or testing the app. Only when the user explicitly asks for a real-phone check may an agent perform a necessary, non-destructive smoke check or device-specific diagnosis. Run full instrumentation/UI suites on an AVD only, explicitly targeting the emulator even if a phone is attached. Never run data-clearing tests on a phone.
 
-## 真机保护与测试规则
+## Agent APK workflow
 
-- **安装前强制完整备份**：在向连接的真机安装、更新或卸载任何 APK 之前，必须先运行 `bash scripts/backup-phone-data.sh` 将真机上的全部应用数据（数据库及 WAL、贴纸文件、偏好设置及已安装 APK）备份至本机。
-- **包名隔离**：`debug` 构建固定使用 `applicationIdSuffix = ".debug"`（`com.december172.daytiles.debug`）并启用 `android.injected.androidTest.leaveApksInstalledAfterRun=true`，严禁覆盖、卸载或清空真机上的日常正式包 `com.december172.daytiles`。
-- **真机仅运行必要测试**：完整的插桩/UI 测试（`connectedDebugAndroidTest`）应在 AVD 模拟器上执行；真机仅用于必要的安装冒烟验证或真机专属问题排查，严禁在真机上执行 `pm clear`、`adb uninstall` 或会清理数据的测试套件。
+### Debug build and install
 
-## 验证
+1. Build with `./gradlew assembleDebug` and run the relevant unit tests, such as `./gradlew testDebugUnitTest`. Report failures before proceeding.
+2. Inspect `app/build/outputs/apk/debug/app-debug.apk` with `apkanalyzer` or `aapt dump badging`. Confirm the package is exactly `com.december172.daytiles.debug`.
+3. Install on a physical phone **only when the user explicitly asks**. Identify the intended device with `adb devices -l`; if uncertain or multiple phones are present, ask which one. Complete and verify the mandatory backup for that device first.
+4. Use `adb -s <serial> install -r app/build/outputs/apk/debug/app-debug.apk` for the in-place Debug update. Do not force a downgrade or remove an existing install to work around a signing error. Report the installed package/version and the backup location. Do not launch or test on the phone unless asked.
 
-修改 Kotlin 或 Gradle 代码后：
+### Regular release preparation
 
-- 运行 `./gradlew assembleDebug`。
-- 运行相关单元测试。
-- 报告构建失败和未解决的问题。
-- 未经测试，不要声称功能已正常工作。
+1. Agents may build and sign a release APK using an already configured local signing key, or verify a signed APK the user provides. `assembleRelease` alone is unsigned unless release signing is configured. Do not request or record signing passwords in chat, source files, or logs, and never commit keystores or private backups.
+2. Verify that the artifact uses `com.december172.daytiles`, has a higher `versionCode` than the installed regular app, and has the same signing certificate. Use `apksigner verify --print-certs` to compare it with the APK from a trusted release or the phone backup. Stop on a signing mismatch; do not generate a replacement key or ask the user to uninstall as a workaround.
+3. Hand off the verified release APK for the user to approve **Update** in Android's installer after the required backup. Agents do not apply the regular update on physical hardware. Debug and regular app data remain separate.
+
+## Verification
+After changing Kotlin or Gradle code:
+- Run `./gradlew assembleDebug`.
+- Run relevant unit tests.
+- Report build failures and unresolved issues.
+- Do not claim features work without testing them.
