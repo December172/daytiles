@@ -24,6 +24,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Isolate debug and instrumented test runs from the personal com.december172.daytiles install.
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(

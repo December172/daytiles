@@ -41,6 +41,12 @@
 - 每个已发布版本均维护简体中文、English、香港繁体和台湾繁体说明。GitHub Release 先展示简体中文正文，其余语言使用可展开的独立章节。
 - 翻译需保留原版本的功能范围、验证结果、下载说明和限制；授权原文保持完整。
 
+## 真机保护与测试规则
+
+- **安装前强制完整备份**：在向连接的真机安装、更新或卸载任何 APK 之前，必须先运行 `bash scripts/backup-phone-data.sh` 将真机上的全部应用数据（数据库及 WAL、贴纸文件、偏好设置及已安装 APK）备份至本机。
+- **包名隔离**：`debug` 构建固定使用 `applicationIdSuffix = ".debug"`（`com.december172.daytiles.debug`）并启用 `android.injected.androidTest.leaveApksInstalledAfterRun=true`，严禁覆盖、卸载或清空真机上的日常正式包 `com.december172.daytiles`。
+- **真机仅运行必要测试**：完整的插桩/UI 测试（`connectedDebugAndroidTest`）应在 AVD 模拟器上执行；真机仅用于必要的安装冒烟验证或真机专属问题排查，严禁在真机上执行 `pm clear`、`adb uninstall` 或会清理数据的测试套件。
+
 ## 验证
 
 修改 Kotlin 或 Gradle 代码后：
