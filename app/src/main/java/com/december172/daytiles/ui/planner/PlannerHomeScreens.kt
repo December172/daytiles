@@ -7,23 +7,23 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.december172.daytiles.R
 import com.december172.daytiles.ui.components.PlannerBottomBar
 import com.december172.daytiles.ui.components.PlannerTopBar
@@ -32,7 +32,7 @@ import com.december172.daytiles.widget.*
 private data class WidgetOption(val name: Int, val description: Int, val icon: Int, val provider: Class<*>)
 
 @Composable
-fun WidgetsScreen(onBack: () -> Unit, pinViewModel: WidgetPinViewModel = viewModel()) {
+fun WidgetsScreen(onNavigatePrimary: (String) -> Unit, onBack: () -> Unit, pinViewModel: WidgetPinViewModel = viewModel()) {
     val context = LocalContext.current
     val pin by pinViewModel.state.collectAsStateWithLifecycle()
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
@@ -52,6 +52,7 @@ fun WidgetsScreen(onBack: () -> Unit, pinViewModel: WidgetPinViewModel = viewMod
     )
     Scaffold(
         topBar = { PlannerTopBar(stringResource(R.string.widgets_tab), onBack) },
+        bottomBar = { PlannerBottomBar("widgets", onNavigatePrimary) },
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), state = listState, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
@@ -111,12 +112,13 @@ fun WidgetsScreen(onBack: () -> Unit, pinViewModel: WidgetPinViewModel = viewMod
             dismissButton = { TextButton(onClick = pinViewModel::dismissHelp) { Text(stringResource(R.string.close)) } },
         )
     }
+
 }
 
 private data class ToolDestination(val route: String, val name: Int, val icon: Int)
 
 @Composable
-fun MoreScreen(onNavigatePrimary: (String) -> Unit, onOpen: (String) -> Unit) {
+fun MoreScreen(onNavigatePrimary: (String) -> Unit, onOpen: (String) -> Unit, onBack: () -> Unit) {
     val groups = listOf(
         listOf(
             ToolDestination("full-schedule", R.string.full_schedule_title, R.drawable.ic_fluent_calendar_agenda_24_regular),
@@ -129,8 +131,8 @@ fun MoreScreen(onNavigatePrimary: (String) -> Unit, onOpen: (String) -> Unit) {
             ToolDestination("quadrants", R.string.quadrants_title, R.drawable.ic_fluent_apps_list_24_regular),
         ),
         listOf(
-            ToolDestination("courses", R.string.course_timetable_title, R.drawable.ic_planner_school),
-            ToolDestination("widgets", R.string.widgets_tab, R.drawable.ic_planner_widget),
+            ToolDestination("week", R.string.week_title, R.drawable.ic_fluent_calendar_week_start_24_regular),
+            ToolDestination("courses", R.string.course_timetable_title, R.drawable.ic_fluent_calendar_agenda_24_regular),
         ),
         listOf(
             ToolDestination("settings", R.string.settings_title, R.drawable.ic_fluent_settings_24_regular),
@@ -138,14 +140,14 @@ fun MoreScreen(onNavigatePrimary: (String) -> Unit, onOpen: (String) -> Unit) {
         ),
     )
     Scaffold(
-        topBar = { PlannerTopBar(stringResource(R.string.me_tab), onBack = null) },
+        topBar = { PlannerTopBar(stringResource(R.string.me_tab), onBack) },
         bottomBar = { PlannerBottomBar("more", onNavigatePrimary) },
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item {
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Box(Modifier.size(56.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(painterResource(R.drawable.ic_fluent_calendar_month_24_regular), null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
+                Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Box(Modifier.size(58.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.ic_fluent_calendar_month_24_regular), null, Modifier.size(30.dp), tint = MaterialTheme.colorScheme.primary)
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)

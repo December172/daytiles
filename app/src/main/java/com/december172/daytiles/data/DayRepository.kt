@@ -1,6 +1,8 @@
 package com.december172.daytiles.data
 
 import androidx.room.withTransaction
+import com.december172.daytiles.data.local.BackupImportMode
+import com.december172.daytiles.data.local.DatabaseBackupImporter
 import com.december172.daytiles.data.local.DayTilesDatabase
 import com.december172.daytiles.data.local.ExpenseEntity
 import com.december172.daytiles.data.local.BudgetEntity
@@ -164,11 +166,19 @@ class DayRepository(
 
     /** Copies a consistent snapshot of the local SQLite database to [target]; nothing leaves the device. */
     suspend fun exportBackup(context: Context, target: Uri) = withContext(Dispatchers.IO) {
-        database.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)").use { it.moveToFirst() }
-        val source = context.getDatabasePath(DayTilesDatabase.FILE_NAME)
+        val live = database.openHelper.writableDatabase
+        live.query("PRAGMA wal_checkpoint(FULL)").use { cursor ->
+            check(cursor.moveToFirst() && cursor.getInt(0) == 0) { "Database checkpoint is busy" }
+        }
+        val source = File(checkNotNull(live.path))
         val output = context.contentResolver.openOutputStream(target, "w") ?: error("Cannot open backup target")
         output.use { stream -> source.inputStream().use { it.copyTo(stream) } }
     }
+
+    internal suspend fun importBackup(context: Context, uri: Uri, mode: BackupImportMode) =
+        DatabaseBackupImporter(database).importBackup(context, uri, mode).also {
+            if (mode == BackupImportMode.FULL && it.added > 0) refreshWidgets()
+        }
 
     suspend fun setTaskReminder(task: TaskEntity, reminderAt: Long?) {
         val updated = task.copy(reminderAt = reminderAt, updatedAt = System.currentTimeMillis())

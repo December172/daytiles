@@ -72,7 +72,7 @@
     <string name="settings_title">设置</string>
     <string name="settings_body">DayTiles 将计划数据保存在本机，应用语言跟随系统语言。</string>
     <string name="help_title">帮助</string>
-    <string name="help_body">通过底部栏切换日历、待办、周视图和目标，在“我的”中访问全部日程、记账与预算、优先级矩阵、课程表、专注时钟、小组件和设置。</string>
+    <string name="help_body">通过侧边栏访问任务目标、优先级矩阵、周视图、课程计划和专注时钟。</string>
     <string name="open_navigation_menu">打开导航菜单</string>
     <string name="tags_title">任务标签</string>
     <string name="no_tags">暂无任务标签。</string>
@@ -166,33 +166,20 @@
         <item>正</item><item>二</item><item>三</item><item>四</item><item>五</item><item>六</item>
         <item>七</item><item>八</item><item>九</item><item>十</item><item>冬</item><item>腊</item>
     </string-array>
-    <string name="week_tab">周视图</string>
-    <string name="more_tasks_count">+%1$d 项</string>
-    <string name="task_upcoming">后续待办</string>
-    <string name="previous_day">前一天</string>
-    <string name="next_day">后一天</string>
-    <string name="more_options">更多选项</string>
-    <string name="quadrant_do_short">优先处理</string>
-    <string name="quadrant_schedule_short">安排计划</string>
-    <string name="quadrant_delegate_short">委派处理</string>
-    <string name="quadrant_eliminate_short">稍后处理</string>
-    <string name="unsorted_tasks">未分类</string>
-    <string name="set_goal">设定目标</string>
-    <string name="appearance_settings">外观</string>
-    <string name="theme_setting">主题模式</string>
-    <string name="theme_system">跟随系统</string>
-    <string name="theme_light">浅色</string>
-    <string name="theme_dark">深色</string>
-    <string name="dynamic_color_setting">动态取色</string>
-    <string name="dynamic_color_hint">在 Android 12 及以上版本跟随壁纸 Material You 配色。</string>
-    <string name="week_start_setting">每周起始日</string>
-    <string name="week_start_system">跟随系统</string>
-    <string name="week_start_sunday">周日</string>
-    <string name="week_start_monday">周一</string>
-    <string name="default_tab_setting">默认启动页</string>
     <string name="data_backup_settings">数据与备份</string>
     <string name="export_backup">导出本地备份</string>
     <string name="export_backup_hint">将本机 SQLite 数据库保存为备份文件。</string>
     <string name="backup_saved">备份已保存。</string>
     <string name="backup_failed">未能导出备份，请重试。</string>
+    <string name="import_backup">导入数据库备份</string>
+    <string name="import_backup_hint">选择 DayTiles 的 .db 文件。不会覆盖已有记录。</string>
+    <string name="import_backup_expenses">仅添加支出</string>
+    <string name="import_backup_expenses_hint">添加支出而不更改其他数据，跳过本机已有的相同记录。</string>
+    <string name="import_backup_full">恢复全部数据库记录</string>
+    <string name="import_backup_full_hint">仅限空数据库。备份不包含贴纸图片和应用设置。</string>
+    <string name="import_backup_action">导入</string>
+    <string name="import_backup_expenses_done">已添加 %1$d 笔支出，跳过 %2$d 笔现有记录。</string>
+    <string name="import_backup_full_done">已恢复 %1$d 条数据库记录。</string>
+    <string name="import_backup_not_empty">只有空数据库才能完整恢复。未更改任何数据。要保留已有数据，请选择「仅添加支出」。</string>
+    <string name="import_backup_failed">无法导入此文件。请选择数据库版本相同的有效 DayTiles .db 备份。</string>
 </resources>

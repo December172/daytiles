@@ -18,6 +18,15 @@ Room schema 9 adds a nullable deletion timestamp to tasks and introduces separat
 
 Moving a task to the bin cancels its pending reminder. Restore schedules a reminder only for an unfinished task whose reminder remains in the future. Stale task or subtask editors cannot rewrite a task while it is in the bin.
 
+## Backup and recovery
+
+Under **Settings → Data & backup**, you can export the database or choose **Import database backup** and open a DayTiles `.db` file from the same database version (up to 128 MiB):
+
+- **Add expenses only** leaves other local data and budgets alone. It matches expenses by date, title, amount, currency, category, and note. Repeated imports skip existing matches without collapsing multiple identical purchases in the backup.
+- **Restore all database records** works only when the destination database is empty. Database backups do not contain sticker image files, app settings, or scheduled system alarms. Re-add image files or save the reminders again if needed.
+
+Import runs locally. If validation or writing fails, no partial import is kept.
+
 ## Emulator verification — 2026-10-26
 
 All runtime tests ran on the Android API 37 emulator, using a disposable, read-only AVD session. No physical device was used.

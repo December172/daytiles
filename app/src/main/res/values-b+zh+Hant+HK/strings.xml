@@ -4,7 +4,7 @@
     <string name="task_priority">優先次序</string>
     <string name="quadrants_title">優先次序矩陣</string>
     <string name="quadrants_hint">在任務編輯頁標記重要性與緊急程度。未設定優先次序的任務不會歸入象限。</string>
-    <string name="help_body">透過底部選單切換日曆、待辦、週檢視及目標，在「我的」中開啟全部日程、記賬與預算、優先次序矩陣、課程表、專注時鐘、小工具及設定。</string>
+    <string name="help_body">透過側邊選單開啟任務目標、優先次序矩陣、週檢視、課程表及專注時鐘。</string>
     <string name="finance_title">記賬與預算</string>
     <string name="recycle_bin_title">回收站</string>
     <string name="empty_bin">清空回收站</string>

@@ -42,11 +42,9 @@ class CalendarViewModel(private val repository: DayRepository) : ViewModel() {
     private val selectedDate = MutableStateFlow(today)
 
     private val persistedContent: Flow<Map<LocalDate, DayContent>> = visibleMonth.flatMapLatest { month ->
-        val start = month.minusMonths(1).atDay(1)
-        val end = month.plusMonths(1).atEndOfMonth()
         combine(
             repository.observeJournals(month),
-            repository.observeTasksBetween(start, end),
+            repository.observeTasks(month),
             repository.observeStickers(month),
         ) { journals, tasks, stickers ->
             mergeContent(journals, tasks, stickers)
@@ -95,10 +93,6 @@ class CalendarViewModel(private val repository: DayRepository) : ViewModel() {
         viewModelScope.launch { repository.setTaskCompleted(task, completed) }
     }
 
-    fun deleteTask(task: TaskEntity) {
-        viewModelScope.launch { repository.deleteTask(task.id) }
-    }
-
     fun showMonth(month: YearMonth) {
         val selectedDay = min(selectedDate.value.dayOfMonth, month.lengthOfMonth())
         selectedDate.value = month.atDay(selectedDay)
@@ -119,14 +113,7 @@ class CalendarViewModel(private val repository: DayRepository) : ViewModel() {
                     JournalPreview(it.id.toString(), it.content)
                 },
                 tasks = tasksByDate[date].orEmpty().map {
-                    TaskPreview(
-                        id = it.id.toString(),
-                        title = it.title,
-                        isCompleted = it.isCompleted,
-                        importance = it.importance,
-                        urgency = it.urgency,
-                        prioritySet = it.prioritySet,
-                    )
+                    TaskPreview(it.id.toString(), it.title, it.isCompleted)
                 },
                 stickers = stickersByDate[date].orEmpty().map {
                     StickerPreview(

@@ -37,7 +37,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.december172.daytiles.DayTilesApplication
 import com.december172.daytiles.R
 import com.december172.daytiles.data.local.CourseEntity
-import com.december172.daytiles.data.resolve
 import com.december172.daytiles.ui.components.PlannerTopBar
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
@@ -51,18 +50,13 @@ import java.time.temporal.TemporalAdjusters
 @Composable
 fun CoursesScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    val app = context.applicationContext as DayTilesApplication
-    val repo = app.repository
+    val repo = (context.applicationContext as DayTilesApplication).repository
     val courses by repo.observeCourses().collectAsStateWithLifecycle(emptyList())
-    val weekStartPref by app.settings.weekStart.collectAsStateWithLifecycle()
     val locale = LocalConfiguration.current.locales[0]
-    val firstDayOfWeek = remember(weekStartPref, locale) { weekStartPref.resolve(locale) }
     val scope = rememberCoroutineScope()
     val today = LocalDate.now()
-    var anchorEpoch by rememberSaveable { mutableLongStateOf(today.toEpochDay()) }
-    val weekStart = remember(anchorEpoch, firstDayOfWeek) {
-        LocalDate.ofEpochDay(anchorEpoch).with(TemporalAdjusters.previousOrSame(firstDayOfWeek))
-    }
+    var weekEpoch by rememberSaveable { mutableLongStateOf(today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toEpochDay()) }
+    val monday = LocalDate.ofEpochDay(weekEpoch)
     var editingCourse by remember { mutableStateOf<CourseEntity?>(null) }
     var showList by rememberSaveable { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
@@ -87,9 +81,6 @@ fun CoursesScreen(onBack: () -> Unit) {
     }
     Scaffold(topBar = {
         PlannerTopBar(stringResource(R.string.course_timetable_title), onBack) {
-            TextButton(onClick = { anchorEpoch = today.toEpochDay() }) {
-                Text(stringResource(R.string.today))
-            }
             IconButton(onClick = { showList = true }) {
                 Icon(painterResource(R.drawable.ic_fluent_apps_list_24_regular), stringResource(R.string.manage_courses))
             }
@@ -100,27 +91,30 @@ fun CoursesScreen(onBack: () -> Unit) {
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { anchorEpoch -= 7 }) {
+                IconButton(onClick = { weekEpoch -= 7 }) {
                     Icon(painterResource(R.drawable.ic_planner_chevron_left), stringResource(R.string.previous_week))
                 }
                 TextButton(onClick = {
                     DatePickerDialog(context, { _, year, month, day ->
-                        anchorEpoch = LocalDate.of(year, month + 1, day).toEpochDay()
-                    }, weekStart.year, weekStart.monthValue - 1, weekStart.dayOfMonth).show()
+                        weekEpoch = LocalDate.of(year, month + 1, day).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toEpochDay()
+                    }, monday.year, monday.monthValue - 1, monday.dayOfMonth).show()
                 }, modifier = Modifier.weight(1f)) {
                     val format = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)
-                    Text(stringResource(R.string.course_week_range, weekStart.format(format), weekStart.plusDays(6).format(format)), maxLines = 1, fontSize = 12.sp)
+                    Text(stringResource(R.string.course_week_range, monday.format(format), monday.plusDays(6).format(format)), maxLines = 1, fontSize = 12.sp)
                 }
-                IconButton(onClick = { anchorEpoch += 7 }) {
+                TextButton(onClick = { weekEpoch = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toEpochDay() }) {
+                    Text(stringResource(R.string.today), fontSize = 12.sp)
+                }
+                IconButton(onClick = { weekEpoch += 7 }) {
                     Icon(painterResource(R.drawable.ic_planner_chevron_right), stringResource(R.string.next_week))
                 }
             }
             Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(vertical = 8.dp)) {
                 Box(Modifier.width(42.dp).align(Alignment.CenterVertically), contentAlignment = Alignment.Center) {
-                    Text(weekStart.monthValue.toString(), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(monday.monthValue.toString(), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 (0L..6L).forEach { offset ->
-                    val date = weekStart.plusDays(offset)
+                    val date = monday.plusDays(offset)
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale), fontSize = 10.sp, lineHeight = 14.sp, maxLines = 1)
                         Box(Modifier.size(24.dp).then(if (date == today) Modifier.background(MaterialTheme.colorScheme.primary, CircleShape) else Modifier), contentAlignment = Alignment.Center) {
@@ -145,8 +139,7 @@ fun CoursesScreen(onBack: () -> Unit) {
                     }
                 }
                 Row(Modifier.weight(1f).height(hourHeight * (endHour - startHour))) {
-                    (0L..6L).forEach { offset ->
-                        val weekday = weekStart.plusDays(offset).dayOfWeek.value
+                    (1..7).forEach { weekday ->
                         val positioned = remember(courses, weekday) { layoutCoursesForDay(courses.filter { it.weekday == weekday }) }
                         BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
                             Column(Modifier.fillMaxSize()) {

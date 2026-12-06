@@ -124,14 +124,13 @@ class DayEditorViewModel(
         importance: Int,
         urgency: Int,
         prioritySet: Boolean,
-        taskDate: LocalDate = date,
         onSaved: (Long?) -> Unit,
     ) {
         viewModelScope.launch {
             val savedId = if (task == null) {
-                repository.addTask(taskDate, title, details, tags, reminderAt, importance, urgency, prioritySet)
+                repository.addTask(date, title, details, tags, reminderAt, importance, urgency, prioritySet)
             } else {
-                repository.updateTask(task, title, details, tags, reminderAt, importance, urgency, prioritySet, taskDate)
+                repository.updateTask(task, title, details, tags, reminderAt, importance, urgency, prioritySet)
                 task.id
             }
             if (savedId > 0) repository.saveSubtasks(savedId, subtasks)

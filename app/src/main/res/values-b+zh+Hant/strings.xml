@@ -72,7 +72,7 @@
     <string name="settings_title">設定</string>
     <string name="settings_body">DayTiles 將規劃資料儲存在本機，應用程式語言跟隨系統語言。</string>
     <string name="help_title">使用說明</string>
-    <string name="help_body">透過底部選單切換日曆、待辦、週檢視與目標，在「我的」中開啟全部日程、記帳與預算、優先順序矩陣、課程表、專注時鐘、小工具和設定。</string>
+    <string name="help_body">透過側邊選單開啟任務目標、優先順序矩陣、週檢視、課程表和專注時鐘。</string>
     <string name="open_navigation_menu">開啟導覽選單</string>
     <string name="tags_title">任務標籤</string>
     <string name="no_tags">暫無任務標籤。</string>
@@ -182,33 +182,20 @@
         <item>冬</item>
         <item>臘</item>
     </string-array>
-    <string name="week_tab">週檢視</string>
-    <string name="more_tasks_count">+%1$d 項</string>
-    <string name="task_upcoming">後續待辦</string>
-    <string name="previous_day">前一天</string>
-    <string name="next_day">後一天</string>
-    <string name="more_options">更多選項</string>
-    <string name="quadrant_do_short">優先處理</string>
-    <string name="quadrant_schedule_short">安排計劃</string>
-    <string name="quadrant_delegate_short">委派處理</string>
-    <string name="quadrant_eliminate_short">稍後處理</string>
-    <string name="unsorted_tasks">未分類</string>
-    <string name="set_goal">設定目標</string>
-    <string name="appearance_settings">外觀</string>
-    <string name="theme_setting">主題模式</string>
-    <string name="theme_system">跟隨系統</string>
-    <string name="theme_light">淺色</string>
-    <string name="theme_dark">深色</string>
-    <string name="dynamic_color_setting">動態色彩</string>
-    <string name="dynamic_color_hint">在 Android 12 及以上版本跟隨桌布 Material You 配色。</string>
-    <string name="week_start_setting">每週起始日</string>
-    <string name="week_start_system">跟隨系統</string>
-    <string name="week_start_sunday">週日</string>
-    <string name="week_start_monday">週一</string>
-    <string name="default_tab_setting">預設啟動分頁</string>
     <string name="data_backup_settings">資料與備份</string>
     <string name="export_backup">匯出本機備份</string>
     <string name="export_backup_hint">將本機 SQLite 資料庫儲存為備份檔案。</string>
     <string name="backup_saved">備份已儲存。</string>
     <string name="backup_failed">未能匯出備份，請重試。</string>
+    <string name="import_backup">匯入資料庫備份</string>
+    <string name="import_backup_hint">選擇 DayTiles 的 .db 檔案。不會覆寫現有記錄。</string>
+    <string name="import_backup_expenses">只新增開支</string>
+    <string name="import_backup_expenses_hint">新增開支而不更改其他資料，略過裝置上已有的相同記錄。</string>
+    <string name="import_backup_full">還原所有資料庫記錄</string>
+    <string name="import_backup_full_hint">只適用於空白資料庫。備份不包含貼紙圖片和應用程式設定。</string>
+    <string name="import_backup_action">匯入</string>
+    <string name="import_backup_expenses_done">已新增 %1$d 筆開支，略過 %2$d 筆現有記錄。</string>
+    <string name="import_backup_full_done">已還原 %1$d 筆資料庫記錄。</string>
+    <string name="import_backup_not_empty">只有空白資料庫才能完整還原。未更改任何資料。如要保留現有資料，請選擇「只新增開支」。</string>
+    <string name="import_backup_failed">無法匯入此檔案。請選擇資料庫版本相同的有效 DayTiles .db 備份。</string>
 </resources>

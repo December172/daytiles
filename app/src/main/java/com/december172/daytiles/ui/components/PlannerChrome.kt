@@ -11,12 +11,11 @@ import androidx.compose.ui.unit.dp
 import com.december172.daytiles.R
 
 private data class PrimaryDestination(val route: String, val label: Int, val icon: Int)
-
 private val primaryDestinations = listOf(
-    PrimaryDestination("calendar", R.string.calendar_tab, R.drawable.ic_fluent_calendar_month_24_regular),
-    PrimaryDestination("tasks", R.string.tasks_tab, R.drawable.ic_fluent_clipboard_task_24_regular),
-    PrimaryDestination("week", R.string.week_tab, R.drawable.ic_fluent_calendar_week_start_24_regular),
+    PrimaryDestination("tasks", R.string.schedule_tab, R.drawable.ic_fluent_clipboard_task_24_regular),
+    PrimaryDestination("calendar", R.string.view_tab, R.drawable.ic_planner_view),
     PrimaryDestination("goals", R.string.target_tab, R.drawable.ic_fluent_target_24_regular),
+    PrimaryDestination("widgets", R.string.widgets_tab, R.drawable.ic_planner_widget),
     PrimaryDestination("more", R.string.me_tab, R.drawable.ic_planner_person),
 )
 
@@ -28,12 +27,7 @@ fun PlannerBottomBar(selectedRoute: String, onNavigate: (String) -> Unit) {
                 selected = selectedRoute == destination.route,
                 onClick = { if (selectedRoute != destination.route) onNavigate(destination.route) },
                 icon = { Icon(painterResource(destination.icon), null, Modifier.size(24.dp)) },
-                label = { Text(stringResource(destination.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                ),
+                label = { Text(stringResource(destination.label), maxLines = 2, overflow = TextOverflow.Ellipsis) },
             )
         }
     }
@@ -43,16 +37,14 @@ fun PlannerBottomBar(selectedRoute: String, onNavigate: (String) -> Unit) {
 @Composable
 fun PlannerTopBar(
     title: String,
-    onBack: (() -> Unit)? = null,
+    onBack: () -> Unit,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     CenterAlignedTopAppBar(
         title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         navigationIcon = {
-            if (onBack != null) {
-                IconButton(onClick = onBack) {
-                    Icon(painterResource(R.drawable.ic_planner_chevron_left), stringResource(R.string.back))
-                }
+            IconButton(onClick = onBack) {
+                Icon(painterResource(R.drawable.ic_planner_chevron_left), stringResource(R.string.back))
             }
         },
         actions = actions,

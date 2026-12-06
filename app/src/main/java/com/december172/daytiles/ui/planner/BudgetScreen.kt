@@ -119,37 +119,21 @@ fun BudgetScreen(onBack: () -> Unit) {
     }
     Scaffold(
         modifier = Modifier.semantics { testTagsAsResourceId = true },
-        topBar = {
-            PlannerTopBar(stringResource(R.string.finance_title), onBack) {
-                if (!byCategory) {
-                    Text(currency, Modifier.padding(end = 4.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                TextButton(onClick = { dateEpoch = LocalDate.now().toEpochDay() }) { Text(stringResource(R.string.today)) }
-            }
-        },
+        topBar = { PlannerTopBar(stringResource(R.string.finance_title), onBack) },
         floatingActionButton = { FloatingActionButton(onClick = { editingId = null; failed = false; showEditor = true },
             modifier = Modifier.testTag("add-expense")) {
             Icon(painterResource(R.drawable.ic_planner_add), stringResource(R.string.add_expense))
         } },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-                SegmentedButton(
-                    selected = view == ExpenseView.Daily,
-                    onClick = { view = ExpenseView.Daily },
-                    shape = SegmentedButtonDefaults.itemShape(0, 3),
-                ) { Text(stringResource(R.string.daily_goal), maxLines = 1) }
-                SegmentedButton(
-                    selected = view == ExpenseView.Monthly,
-                    onClick = { view = ExpenseView.Monthly },
-                    shape = SegmentedButtonDefaults.itemShape(1, 3),
-                ) { Text(stringResource(R.string.finance_monthly), maxLines = 1) }
-                SegmentedButton(
-                    selected = byCategory,
-                    onClick = { view = ExpenseView.ByCategory },
-                    shape = SegmentedButtonDefaults.itemShape(2, 3),
-                    modifier = Modifier.testTag("expenses-by-category"),
-                ) { Text(stringResource(R.string.expenses_by_category), maxLines = 1) }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(view == ExpenseView.Daily, { view = ExpenseView.Daily }, label = { Text(stringResource(R.string.daily_goal)) })
+                    FilterChip(view == ExpenseView.Monthly, { view = ExpenseView.Monthly }, label = { Text(stringResource(R.string.finance_monthly)) })
+                    FilterChip(byCategory, { view = ExpenseView.ByCategory }, label = { Text(stringResource(R.string.expenses_by_category)) },
+                        modifier = Modifier.testTag("expenses-by-category"))
+                }
+                if (!byCategory) Text(currency, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge)
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { dateEpoch = (if (byMonth) date.minusMonths(1) else date.minusDays(1)).toEpochDay() },
@@ -164,6 +148,7 @@ fun BudgetScreen(onBack: () -> Unit) {
                     Text(if (byMonth) month.format(DateTimeFormatter.ofPattern(if (locale.language == "zh") "yyyy年M月" else "MMMM yyyy", locale))
                         else date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)))
                 }
+                TextButton(onClick = { dateEpoch = LocalDate.now().toEpochDay() }) { Text(stringResource(R.string.today)) }
                 IconButton(onClick = { dateEpoch = (if (byMonth) date.plusMonths(1) else date.plusDays(1)).toEpochDay() },
                     modifier = Modifier.testTag("finance-next")) {
                     Icon(painterResource(R.drawable.ic_planner_chevron_right), stringResource(R.string.next_period))
@@ -345,12 +330,8 @@ private fun BudgetSummary(
                 }
             }
             if (!monthly) Text(stringResource(R.string.daily_budget_hint), style = MaterialTheme.typography.bodySmall)
-            if (missingSpending.isEmpty()) Text(
-                Money.format(spent, currency, locale),
-                Modifier.testTag("budget-spent"),
-                style = if (spent.signum() == 0 && limits.isEmpty()) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
-                color = if (spent.signum() == 0 && limits.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else LocalContentColor.current,
-            )
+            if (missingSpending.isEmpty()) Text(Money.format(spent, currency, locale), Modifier.testTag("budget-spent"),
+                style = MaterialTheme.typography.headlineMedium)
             val missing = missingSpending + missingLimits
             if (missing.isNotEmpty()) Text(stringResource(R.string.budget_missing_rates, missing.sorted().joinToString(", ")),
                 modifier = Modifier.testTag("budget-missing-rates"), style = MaterialTheme.typography.bodySmall)
