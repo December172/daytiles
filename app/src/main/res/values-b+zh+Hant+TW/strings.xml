@@ -2,5 +2,5 @@
 <resources>
     <string name="courses_title">課表</string>
     <string name="course_timetable_title">課表</string>
-    <string name="help_body">透過側邊選單開啟任務目標、優先順序矩陣、週檢視、課表和專注時鐘。</string>
+    <string name="help_body">透過底部選單切換日曆、待辦、週檢視和目標，在「我的」中開啟全部日程、記帳與預算、優先順序矩陣、課表、專注時鐘、小工具和設定。</string>
 </resources>

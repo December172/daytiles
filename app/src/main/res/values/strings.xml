@@ -72,7 +72,7 @@
     <string name="settings_title">Settings</string>
     <string name="settings_body">DayTiles stores your planner data locally on this device. Language follows the system language.</string>
     <string name="help_title">Help</string>
-    <string name="help_body">Use the side menu to open goals, the priority matrix, week view, course planner, and focus clock.</string>
+    <string name="help_body">Use the bottom tabs for Calendar, Tasks, Week, and Target, and open Me for Full schedule, Finance, Priority matrix, Course timetable, Focus clock, Widgets, and Settings.</string>
     <string name="open_navigation_menu">Open navigation menu</string>
     <string name="tags_title">Task tags</string>
     <string name="no_tags">No task tags yet.</string>
@@ -167,4 +167,33 @@
         <item>正</item><item>二</item><item>三</item><item>四</item><item>五</item><item>六</item>
         <item>七</item><item>八</item><item>九</item><item>十</item><item>冬</item><item>腊</item>
     </string-array>
+    <string name="week_tab">Week</string>
+    <string name="more_tasks_count">+%1$d</string>
+    <string name="task_upcoming">Upcoming</string>
+    <string name="previous_day">Previous day</string>
+    <string name="next_day">Next day</string>
+    <string name="more_options">More options</string>
+    <string name="quadrant_do_short">Do first</string>
+    <string name="quadrant_schedule_short">Schedule</string>
+    <string name="quadrant_delegate_short">Delegate</string>
+    <string name="quadrant_eliminate_short">Later</string>
+    <string name="unsorted_tasks">Unsorted</string>
+    <string name="set_goal">Set goal</string>
+    <string name="appearance_settings">Appearance</string>
+    <string name="theme_setting">Theme</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="dynamic_color_setting">Dynamic color</string>
+    <string name="dynamic_color_hint">Match Material You wallpaper colors on Android 12 and newer.</string>
+    <string name="week_start_setting">Week starts on</string>
+    <string name="week_start_system">System default</string>
+    <string name="week_start_sunday">Sunday</string>
+    <string name="week_start_monday">Monday</string>
+    <string name="default_tab_setting">Default start tab</string>
+    <string name="data_backup_settings">Data &amp; backup</string>
+    <string name="export_backup">Export database backup</string>
+    <string name="export_backup_hint">Save a copy of your local SQLite database to a file on this device.</string>
+    <string name="backup_saved">Backup saved.</string>
+    <string name="backup_failed">Could not save backup. Please try again.</string>
 </resources>

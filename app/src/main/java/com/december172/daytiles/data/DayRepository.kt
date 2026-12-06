@@ -156,6 +156,20 @@ class DayRepository(
         refreshWidgets()
     }
 
+    suspend fun clearTaskPriority(task: TaskEntity) {
+        val current = taskDao.findById(task.id) ?: return
+        taskDao.update(current.copy(prioritySet = false, updatedAt = System.currentTimeMillis()))
+        refreshWidgets()
+    }
+
+    /** Copies a consistent snapshot of the local SQLite database to [target]; nothing leaves the device. */
+    suspend fun exportBackup(context: Context, target: Uri) = withContext(Dispatchers.IO) {
+        database.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)").use { it.moveToFirst() }
+        val source = context.getDatabasePath(DayTilesDatabase.FILE_NAME)
+        val output = context.contentResolver.openOutputStream(target, "w") ?: error("Cannot open backup target")
+        output.use { stream -> source.inputStream().use { it.copyTo(stream) } }
+    }
+
     suspend fun setTaskReminder(task: TaskEntity, reminderAt: Long?) {
         val updated = task.copy(reminderAt = reminderAt, updatedAt = System.currentTimeMillis())
         val saved = database.withTransaction {
@@ -329,11 +343,14 @@ class DayRepository(
         importance: Int = task.importance,
         urgency: Int = task.urgency,
         prioritySet: Boolean = task.prioritySet,
+        date: LocalDate = task.date,
     ) {
         val cleanTitle = title.trim()
         if (cleanTitle.isEmpty()) return
         val cleanTags = normalizeTaskTags(tags)
         val updated = task.copy(
+            date = date,
+            sortOrder = if (date == task.date) task.sortOrder else taskDao.nextSortOrder(date),
             title = cleanTitle,
             details = details.trim(),
             tags = cleanTags,

@@ -20,7 +20,9 @@ class FeatureLocalizationTest {
             R.string.exchange_privacy, R.string.exchange_refresh, R.string.exchange_reference_hint,
             R.string.exchange_no_rate, R.string.exchange_settings, R.string.exchange_source_cfets,
             R.string.exchange_source_hkma, R.string.budget_display_currency, R.string.budget_missing_rates,
-            R.string.delete_task_confirmation, R.string.empty_bin, R.string.save_failed)
+            R.string.delete_task_confirmation, R.string.empty_bin, R.string.save_failed,
+            R.string.appearance_settings, R.string.theme_setting, R.string.week_start_setting,
+            R.string.default_tab_setting, R.string.export_backup, R.string.unsorted_tasks)
         fun resources(tag: String) = context.createConfigurationContext(Configuration(context.resources.configuration).apply {
             setLocales(LocaleList.forLanguageTags(tag))
         }).resources

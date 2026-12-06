@@ -33,6 +33,8 @@ abstract class DayTilesDatabase : RoomDatabase() {
     abstract fun financeDao(): FinanceDao
 
     companion object {
+        const val FILE_NAME = "daytiles.db"
+
         @Volatile
         private var instance: DayTilesDatabase? = null
 
@@ -41,7 +43,7 @@ abstract class DayTilesDatabase : RoomDatabase() {
                 instance ?: Room.databaseBuilder(
                     context.applicationContext,
                     DayTilesDatabase::class.java,
-                    "daytiles.db",
+                    FILE_NAME,
                 ).addMigrations(
                     MIGRATION_1_2,
                     MIGRATION_2_3,

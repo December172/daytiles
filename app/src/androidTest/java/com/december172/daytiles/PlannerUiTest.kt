@@ -77,7 +77,7 @@ class PlannerUiTest {
         // Launch through the shell so repeated task resets also work on physical devices.
         val launch = device.executeShellCommand("am start -W -f 0x10008000 -n ${context.packageName}/${MainActivity::class.java.name}")
         assertTrue(launch, launch.contains("Status: ok"))
-        find(By.desc(text(R.string.open_navigation_menu)))
+        find(By.desc(text(R.string.choose_month)))
     }
     private fun openFeature(id: Int, rootTag: String? = null) {
         openHome()
@@ -105,30 +105,27 @@ class PlannerUiTest {
         openHome()
         capture("material-calendar")
         for ((label, name) in listOf(
-            R.string.schedule_tab to "tasks", R.string.target_tab to "goals",
-            R.string.widgets_tab to "widgets", R.string.me_tab to "more", R.string.view_tab to "calendar",
+            R.string.tasks_tab to "tasks", R.string.week_tab to "week",
+            R.string.target_tab to "goals", R.string.me_tab to "more", R.string.calendar_tab to "calendar",
         )) {
             click(label)
             find(By.selected(true).hasDescendant(By.text(text(label))))
             capture("material-$name")
         }
-        find(By.desc(text(R.string.open_navigation_menu))).click()
-        find(By.selected(true).hasDescendant(By.text(text(R.string.calendar_tab))))
-        capture("material-drawer")
-        click(R.string.week_title)
-        find(By.desc(text(R.string.back)))
-        device.pressBack()
+        openFeature(R.string.widgets_tab)
+        capture("material-widgets")
+        find(By.desc(text(R.string.back))).click()
 
         val original = app.settings.showLunarDates.value
         try {
             openFeature(R.string.settings_title)
-            find(By.res("lunar-date-setting")).click()
+            scrollTo(By.res("lunar-date-setting")).click()
             await { app.settings.showLunarDates.value == !original }
-            find(By.res("lunar-date-setting").checked(!original))
+            scrollTo(By.res("lunar-date-setting").checked(!original))
             capture("material-settings")
             // Re-enter the screen to verify the toggle's persisted state.
             openFeature(R.string.settings_title)
-            find(By.res("lunar-date-setting").checked(!original))
+            scrollTo(By.res("lunar-date-setting").checked(!original))
         } finally {
             app.settings.setShowLunarDates(original)
         }
@@ -137,18 +134,18 @@ class PlannerUiTest {
     @Test fun quickEntryWithKeyboardAndTaskCheckboxSaveChanges() = runBlocking<Unit> {
         openHome()
         find(By.desc(text(R.string.new_task))).click()
-        find(By.res("quick-task-save").enabled(false))
+        scrollTo(By.res("quick-task-save").enabled(false), "quick-task-scroll")
         setText("quick-task-title", "Material quick entry")
         setText("quick-task-details", "Details entered with the keyboard visible")
-        scrollTo(By.res("quick-task-save").enabled(true))
+        scrollTo(By.res("quick-task-save").enabled(true), "quick-task-scroll")
         capture("material-quick-entry")
-        find(By.res("quick-task-save").enabled(true)).click()
+        scrollTo(By.res("quick-task-save").enabled(true), "quick-task-scroll").click()
         await { runBlocking { repo.observeAllTasks().first().any { it.title == "Material quick entry" } } }
         val task = repo.observeAllTasks().first().single { it.title == "Material quick entry" }
         tasks += task.id
         assertEquals("Details entered with the keyboard visible", task.details)
         assertTrue(device.wait(Until.gone(By.res("quick-task-save")), 5_000))
-        click(R.string.schedule_tab)
+        click(R.string.tasks_tab)
         find(By.text(task.title))
         find(By.desc(context.getString(R.string.todo_checkbox_accessibility, task.title))).click()
         await { runBlocking { db.taskDao().findById(task.id)?.isCompleted == true } }
@@ -168,6 +165,7 @@ class PlannerUiTest {
         scrollTo(By.text("UI earlier month"), "full-schedule-list")
         scrollTo(By.text("UI later month"), "full-schedule-list")
         click(R.string.today)
+        instrumentation.waitForIdleSync()
         scrollTo(By.res("timeline-check-$id"), "full-schedule-list").click()
         await { runBlocking { db.taskDao().findById(id)?.isCompleted == true } }
         assertTrue(device.wait(Until.hasObject(By.res("timeline-check-$id").checked(true)), 5_000))
@@ -291,7 +289,9 @@ class PlannerUiTest {
         }
         openFeature(R.string.finance_title, "expense-list")
         assertDaily(1250, 1000)
+        val yesterdayDate = previousDay.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(context.resources.configuration.locales[0]))
         find(By.res("finance-previous")).click()
+        find(By.res("finance-date").hasDescendant(By.text(yesterdayDate)))
         assertDaily(250, 1000)
         budget("edit-day-budget", "20.00")
         assertDaily(250, 2000)
@@ -476,14 +476,14 @@ class PlannerUiTest {
             assertDaily(10872, 15000, "CNY")
 
             openFeature(R.string.settings_title)
-            find(By.res("open-exchange")).click()
+            scrollTo(By.res("open-exchange")).click()
             find(By.res("exchange-screen"))
             find(By.res("exchange-refresh").enabled(true))
             setText("exchange-amount", "10.00")
             find(By.res("exchange-result").text(money(125, "USD")))
             if (device.executeShellCommand("dumpsys input_method").contains("mInputShown=true")) device.pressBack()
             find(By.desc(text(R.string.back))).click()
-            find(By.res("budget-display-currency")).click()
+            scrollTo(By.res("budget-display-currency")).click()
             clickCurrency("USD")
             await { app.settings.budgetCurrency == "USD" }
             openFeature(R.string.finance_title, "expense-list")

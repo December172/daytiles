@@ -15,6 +15,9 @@ data class TaskPreview(
     val id: String,
     val title: String,
     val isCompleted: Boolean,
+    val importance: Int = 0,
+    val urgency: Int = 0,
+    val prioritySet: Boolean = false,
 )
 
 data class StickerPreview(

@@ -12,6 +12,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -52,7 +55,7 @@ fun FullScheduleScreen(onBack: () -> Unit, onEdit: (TaskEntity) -> Unit, onAdd: 
         topBar = { PlannerTopBar(stringResource(R.string.full_schedule_title), onBack) {
             TextButton(enabled = groups.isNotEmpty(), onClick = {
                 val index = groups.indexOfFirst { !it.key.isBefore(today) }.let { if (it < 0) groups.lastIndex else it }
-                scope.launch { listState.animateScrollToItem(index) }
+                scope.launch { listState.scrollToItem(index) }
             }) { Text(stringResource(R.string.today)) }
         } },
         floatingActionButton = { FloatingActionButton(onClick = { onAdd(today) }) {
@@ -62,32 +65,63 @@ fun FullScheduleScreen(onBack: () -> Unit, onEdit: (TaskEntity) -> Unit, onAdd: 
         Column(Modifier.fillMaxSize().padding(padding)) {
             Text(stringResource(R.string.full_schedule_hint), Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(R.string.all_filter, R.string.task_todo, R.string.task_done).forEachIndexed { index, label ->
-                    FilterChip(filter == index, { filter = index }, label = { Text(stringResource(label)) })
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+                val filterLabels = listOf(R.string.all_filter, R.string.task_todo, R.string.task_done)
+                filterLabels.forEachIndexed { index, label ->
+                    SegmentedButton(
+                        selected = filter == index,
+                        onClick = { filter = index },
+                        shape = SegmentedButtonDefaults.itemShape(index, filterLabels.size),
+                    ) { Text(stringResource(label), maxLines = 1) }
                 }
             }
             if (groups.isEmpty()) FeatureEmptyState(stringResource(R.string.no_tasks))
             LazyColumn(Modifier.weight(1f).testTag("full-schedule-list"), state = listState,
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(groups, key = { it.key.toString() }) { (date, dayTasks) ->
-                    Row {
-                        Column(Modifier.width(20.dp).heightIn(min = 72.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(Modifier.padding(top = 9.dp).size(9.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
-                            Box(Modifier.padding(top = 5.dp).width(1.dp).height(38.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                        }
-                        Column(Modifier.weight(1f)) {
-                            Text(date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)),
-                                Modifier.padding(vertical = 4.dp), style = MaterialTheme.typography.titleSmall,
-                                color = if (date == today) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                    val dotColor = if (date == today) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                    val lineColor = MaterialTheme.colorScheme.outlineVariant
+                    Row(
+                        Modifier.drawBehind {
+                            val centerX = 10.dp.toPx()
+                            val dotTop = 13.dp.toPx()
+                            val dotRadius = 5.dp.toPx()
+                            drawCircle(dotColor, radius = dotRadius, center = Offset(centerX, dotTop))
+                            drawLine(
+                                color = lineColor,
+                                start = Offset(centerX, dotTop + dotRadius + 4.dp.toPx()),
+                                end = Offset(centerX, size.height),
+                                strokeWidth = 1.5.dp.toPx(),
+                            )
+                        },
+                    ) {
+                        Spacer(Modifier.width(24.dp))
+                        Column(Modifier.weight(1f).padding(bottom = 4.dp)) {
+                            Text(
+                                date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)),
+                                Modifier.padding(vertical = 4.dp),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = if (date == today) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            )
                             dayTasks.forEach { task ->
                                 ListItem(
-                                    headlineContent = { Text(task.title, textDecoration = if (task.isCompleted) TextDecoration.LineThrough else null) },
+                                    headlineContent = {
+                                        Text(
+                                            task.title,
+                                            textDecoration = if (task.isCompleted) TextDecoration.LineThrough else null,
+                                            color = if (task.isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    },
                                     supportingContent = task.details.takeIf(String::isNotBlank)?.let { details -> { Text(details, maxLines = 2) } },
-                                    leadingContent = { Checkbox(task.isCompleted, { completed ->
-                                        scope.launch { repo.setTaskCompleted(task, completed) }
-                                    }, Modifier.testTag("timeline-check-${task.id}")) },
+                                    leadingContent = {
+                                        Checkbox(
+                                            checked = task.isCompleted,
+                                            onCheckedChange = { completed -> scope.launch { repo.setTaskCompleted(task, completed) } },
+                                            modifier = Modifier.testTag("timeline-check-${task.id}"),
+                                        )
+                                    },
+                                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                                     modifier = Modifier.testTag("timeline-task-${task.id}").clickable { onEdit(task) },
                                 )
                             }
